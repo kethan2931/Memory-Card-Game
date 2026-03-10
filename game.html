@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Memory Master – Play</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet"/>
+</head>
+<body class="game-body" id="gameBody">
+
+  <div class="particles" id="particles"></div>
+
+  <!-- HUD / Header -->
+  <header class="game-hud">
+    <div class="hud-left">
+      <div class="player-info">
+        <span class="hud-label">PLAYER</span>
+        <span class="hud-value" id="hudPlayer">—</span>
+      </div>
+      <div class="level-badge" id="levelBadge">EASY</div>
+    </div>
+
+    <div class="hud-center">
+      <div class="timer-block">
+        <div class="timer-label">TIME</div>
+        <div class="timer-display" id="timerDisplay">60</div>
+        <div class="timer-bar-wrap"><div class="timer-bar" id="timerBar"></div></div>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <div class="score-block">
+        <div class="hud-label">SCORE</div>
+        <div class="score-display" id="scoreDisplay">0</div>
+      </div>
+      <div class="matches-block">
+        <div class="hud-label">PAIRS</div>
+        <div class="matches-display" id="matchesDisplay">0/0</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Controls bar -->
+  <div class="controls-bar">
+    <button class="btn-ctrl" id="restartBtn">↺ RESTART</button>
+    <a href="login.html" class="btn-ctrl btn-ctrl-secondary">⚙ SETTINGS</a>
+  </div>
+
+  <!-- Game Board -->
+  <main class="game-main">
+    <div class="board-container">
+      <div class="card-grid" id="cardGrid"></div>
+    </div>
+  </main>
+
+  <!-- Win/Lose Overlay -->
+  <div class="game-overlay" id="gameOverlay" style="display:none;">
+    <div class="overlay-card">
+      <div class="overlay-icon" id="overlayIcon">🏆</div>
+      <h2 class="overlay-title" id="overlayTitle">YOU WIN!</h2>
+      <p class="overlay-msg" id="overlayMsg"></p>
+      <div class="overlay-score">
+        <span class="os-label">FINAL SCORE</span>
+        <span class="os-value" id="overlayScore">0</span>
+      </div>
+      <div class="overlay-buttons">
+        <button class="btn-overlay" id="seeScoreBtn">🏆 SEE SCORE</button>
+        <button class="btn-overlay btn-overlay-sec" id="restartOverlayBtn">↺ PLAY AGAIN</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    // Particles
+    const pContainer = document.getElementById('particles');
+    for (let i = 0; i < 30; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;
+        width:${Math.random()*3+1}px;height:${Math.random()*3+1}px;
+        animation-delay:${Math.random()*8}s;animation-duration:${Math.random()*10+5}s;`;
+      pContainer.appendChild(p);
+    }
+
+    // Init game
+    initGame();
+
+    document.getElementById('restartBtn').addEventListener('click', () => initGame());
+    document.getElementById('restartOverlayBtn').addEventListener('click', () => {
+      document.getElementById('gameOverlay').style.display = 'none';
+      initGame();
+    });
+    document.getElementById('seeScoreBtn').addEventListener('click', () => {
+      window.location.href = 'score.html';
+    });
+  </script>
+</body>
+</html>

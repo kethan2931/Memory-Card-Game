@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Memory Master – Score</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet"/>
+</head>
+<body class="score-body">
+
+  <div class="particles" id="particles"></div>
+  <div class="confetti-container" id="confetti"></div>
+
+  <div class="score-wrapper">
+    <!-- Trophy animation -->
+    <div class="trophy-section">
+      <div class="trophy-icon" id="trophyIcon">🏆</div>
+      <div class="trophy-rays"></div>
+    </div>
+
+    <!-- Score Card -->
+    <div class="score-card">
+      <div class="sc-header">
+        <h2 class="sc-title" id="scTitle">GAME OVER</h2>
+        <div class="sc-subtitle" id="scSubtitle">Here are your results</div>
+      </div>
+
+      <div class="sc-player-row">
+        <span class="sc-player-icon">👾</span>
+        <span class="sc-player-name" id="scPlayer">Player</span>
+        <span class="sc-diff-badge" id="scDiff">EASY</span>
+      </div>
+
+      <div class="sc-scores">
+        <div class="sc-score-item">
+          <div class="sc-score-label">FINAL SCORE</div>
+          <div class="sc-score-val" id="finalScore">0</div>
+        </div>
+        <div class="sc-score-divider"></div>
+        <div class="sc-score-item">
+          <div class="sc-score-label">BEST SCORE</div>
+          <div class="sc-score-val best-val" id="bestScore">0</div>
+        </div>
+      </div>
+
+      <!-- Stats row -->
+      <div class="sc-stats">
+        <div class="sc-stat">
+          <span class="sc-stat-icon">🎯</span>
+          <span class="sc-stat-val" id="statPairs">0</span>
+          <span class="sc-stat-label">Pairs Found</span>
+        </div>
+        <div class="sc-stat">
+          <span class="sc-stat-icon">⏱</span>
+          <span class="sc-stat-val" id="statTime">0s</span>
+          <span class="sc-stat-label">Time Taken</span>
+        </div>
+        <div class="sc-stat">
+          <span class="sc-stat-icon">🎮</span>
+          <span class="sc-stat-val" id="statPlays">0</span>
+          <span class="sc-stat-label">Total Plays</span>
+        </div>
+      </div>
+
+      <!-- New best badge -->
+      <div class="new-best" id="newBest" style="display:none;">
+        ⭐ NEW BEST SCORE! ⭐
+      </div>
+
+      <!-- Actions -->
+      <div class="sc-actions">
+        <a href="game.html" class="btn-score-action">▶ PLAY AGAIN</a>
+        <a href="login.html" class="btn-score-action btn-score-secondary">⚙ CHANGE LEVEL</a>
+        <a href="index.html" class="btn-score-action btn-score-tertiary">🏠 HOME</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    // Particles
+    const pContainer = document.getElementById('particles');
+    for (let i = 0; i < 40; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;
+        width:${Math.random()*3+1}px;height:${Math.random()*3+1}px;
+        animation-delay:${Math.random()*8}s;animation-duration:${Math.random()*10+5}s;`;
+      pContainer.appendChild(p);
+    }
+
+    // Load results
+    const player   = localStorage.getItem('mm_player') || 'Player';
+    const diff     = localStorage.getItem('mm_difficulty') || 'easy';
+    const score    = parseInt(localStorage.getItem('mm_last_score') || 0);
+    const pairs    = parseInt(localStorage.getItem('mm_last_pairs') || 0);
+    const timeTaken = parseInt(localStorage.getItem('mm_last_time') || 0);
+    const plays    = parseInt(localStorage.getItem('mm_total_plays') || 0);
+    let   best     = parseInt(localStorage.getItem('mm_best_score') || 0);
+    const won      = localStorage.getItem('mm_last_won') === 'true';
+
+    // Update best score
+    let isNewBest = false;
+    if (score > best) {
+      best = score;
+      localStorage.setItem('mm_best_score', best);
+      isNewBest = true;
+    }
+
+    // Populate UI
+    document.getElementById('scPlayer').textContent  = player;
+    document.getElementById('scDiff').textContent    = diff.toUpperCase();
+    document.getElementById('finalScore').textContent = score;
+    document.getElementById('bestScore').textContent  = best;
+    document.getElementById('statPairs').textContent  = pairs;
+    document.getElementById('statTime').textContent   = timeTaken + 's';
+    document.getElementById('statPlays').textContent  = plays;
+
+    const titleEl    = document.getElementById('scTitle');
+    const subtitleEl = document.getElementById('scSubtitle');
+    const trophyEl   = document.getElementById('trophyIcon');
+
+    if (won) {
+      titleEl.textContent    = '🎉 YOU WIN!';
+      subtitleEl.textContent = 'Amazing! You matched all the cards!';
+      trophyEl.textContent   = '🏆';
+      document.body.classList.add('score-win');
+      launchConfetti();
+    } else {
+      titleEl.textContent    = '⏰ TIME UP!';
+      subtitleEl.textContent = 'Better luck next time!';
+      trophyEl.textContent   = '💀';
+    }
+
+    if (isNewBest) {
+      document.getElementById('newBest').style.display = 'block';
+    }
+
+    // Animate score count-up
+    animateCount('finalScore', 0, score, 1200);
+    animateCount('bestScore',  0, best,  1500);
+
+    function animateCount(id, from, to, duration) {
+      const el = document.getElementById(id);
+      const step = (to - from) / (duration / 16);
+      let current = from;
+      const timer = setInterval(() => {
+        current += step;
+        if (current >= to) { current = to; clearInterval(timer); }
+        el.textContent = Math.floor(current);
+      }, 16);
+    }
+
+    // Confetti
+    function launchConfetti() {
+      const container = document.getElementById('confetti');
+      const colors = ['#ff4466','#00ffaa','#ffcc00','#00cfff','#ff00ff'];
+      for (let i = 0; i < 80; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti-piece';
+        c.style.cssText = `
+          left: ${Math.random()*100}%;
+          background: ${colors[Math.floor(Math.random()*colors.length)]};
+          width: ${Math.random()*10+5}px;
+          height: ${Math.random()*10+5}px;
+          animation-delay: ${Math.random()*2}s;
+          animation-duration: ${Math.random()*2+2}s;
+          border-radius: ${Math.random()>0.5?'50%':'2px'};
+        `;
+        container.appendChild(c);
+      }
+    }
+  </script>
+</body>
+</html>

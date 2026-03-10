@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Memory Master – Player Login</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Audiowide&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet"/>
+</head>
+<body class="login-body">
+
+  <div class="particles" id="particles"></div>
+
+  <!-- Scanline overlay for retro feel -->
+  <div class="scanlines"></div>
+
+  <div class="login-wrapper">
+    <!-- Back link -->
+    <a href="index.html" class="back-link">◄ BACK</a>
+
+    <div class="login-card">
+      <!-- Arcade header -->
+      <div class="arcade-header">
+        <div class="arcade-lights">
+          <span class="alight red"></span>
+          <span class="alight yellow"></span>
+          <span class="alight green"></span>
+        </div>
+        <div class="insert-coin">◆ INSERT PLAYER ◆</div>
+      </div>
+
+      <div class="login-title-block">
+        <h2 class="login-title">PLAYER<br/><span class="login-title-sub">SETUP</span></h2>
+        <div class="pixel-underline"></div>
+      </div>
+
+      <!-- Login Form -->
+      <form class="login-form" id="loginForm">
+
+        <!-- Username -->
+        <div class="form-group">
+          <label class="pixel-label">▶ PLAYER NAME</label>
+          <div class="input-wrapper">
+            <span class="input-icon">👾</span>
+            <input
+              type="text"
+              id="username"
+              class="pixel-input"
+              placeholder="Enter your name..."
+              maxlength="16"
+              autocomplete="off"
+              required
+            />
+            <div class="input-cursor"></div>
+          </div>
+          <span class="input-hint" id="nameHint"></span>
+        </div>
+
+        <!-- Difficulty -->
+        <div class="form-group">
+          <label class="pixel-label">▶ SELECT LEVEL</label>
+          <div class="difficulty-grid">
+            <label class="diff-option" for="easy">
+              <input type="radio" name="difficulty" id="easy" value="easy" checked />
+              <div class="diff-card diff-easy">
+                <div class="diff-icon">🟢</div>
+                <div class="diff-name">EASY</div>
+                <div class="diff-desc">4×4 · 16 Cards</div>
+                <div class="diff-time">⏱ 60s</div>
+              </div>
+            </label>
+            <label class="diff-option" for="medium">
+              <input type="radio" name="difficulty" id="medium" value="medium" />
+              <div class="diff-card diff-medium">
+                <div class="diff-icon">🟡</div>
+                <div class="diff-name">MEDIUM</div>
+                <div class="diff-desc">6×6 · 36 Cards</div>
+                <div class="diff-time">⏱ 120s</div>
+              </div>
+            </label>
+            <label class="diff-option" for="hard">
+              <input type="radio" name="difficulty" id="hard" value="hard" />
+              <div class="diff-card diff-hard">
+                <div class="diff-icon">🔴</div>
+                <div class="diff-name">HARD</div>
+                <div class="diff-desc">8×8 · 64 Cards</div>
+                <div class="diff-time">⏱ 180s</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn-play" id="playBtn">
+          <span>▶ PLAY NOW</span>
+        </button>
+
+        <div class="pixel-footer">
+          <span class="blink-text">© MEMORY MASTER 2024</span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    // Particles
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 40; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;
+        width:${Math.random()*3+1}px;height:${Math.random()*3+1}px;
+        animation-delay:${Math.random()*8}s;animation-duration:${Math.random()*10+5}s;`;
+      container.appendChild(p);
+    }
+
+    // Form handling
+    const form = document.getElementById('loginForm');
+    const nameInput = document.getElementById('username');
+    const nameHint = document.getElementById('nameHint');
+
+    nameInput.addEventListener('input', () => {
+      const val = nameInput.value.trim();
+      if (val.length < 2) {
+        nameHint.textContent = 'Min 2 characters';
+        nameHint.style.color = '#ff4466';
+      } else {
+        nameHint.textContent = `Hello, ${val}! Ready to play?`;
+        nameHint.style.color = '#00ffaa';
+      }
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = nameInput.value.trim();
+      if (name.length < 2) {
+        nameInput.classList.add('shake');
+        setTimeout(() => nameInput.classList.remove('shake'), 500);
+        return;
+      }
+      const difficulty = document.querySelector('input[name="difficulty"]:checked').value;
+      localStorage.setItem('mm_player', name);
+      localStorage.setItem('mm_difficulty', difficulty);
+      // Animate then redirect
+      document.querySelector('.login-card').style.animation = 'zoomOut 0.4s forwards';
+      setTimeout(() => window.location.href = 'game.html', 400);
+    });
+  </script>
+</body>
+</html>
